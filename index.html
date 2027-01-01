@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeCheck Find</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0b579b" />
+  <style>
+    :root {
+      --primary: #0b579b;
+      --primary-dark: #084277;
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #d1d5db;
+      --verified-bg: #dcfce7;
+      --verified-text: #166534;
+      --gold-bg: #fef3c7;
+      --gold-text: #92400e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 86px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 12px 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .lang-bar {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .lang-btn {
+      border: 1px solid rgba(255,255,255,0.45);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: #fff;
+      color: var(--primary-dark);
+    }
+    .sub-header {
+      font-size: 12px;
+      opacity: 0.94;
+      margin-top: 4px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      margin-top: 8px;
+      display: flex;
+      gap: 6px;
+    }
+    .search-box input {
+      flex: 1;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+    }
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      margin: 0 0 8px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .badge-top {
+      background: var(--gold-bg);
+      color: var(--gold-text);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-ver {
+      background: var(--verified-bg);
+      color: var(--verified-text);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      display: inline-block;
+      margin-top: 4px;
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: #15803d; color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .post-item {
+      display: flex;
+      gap: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      background: #fff;
+      cursor: pointer;
+    }
+    .post-item.featured {
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+    .post-thumb {
+      width: 82px;
+      height: 82px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #e5e7eb;
+      flex-shrink: 0;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin: 8px 0 4px;
+    }
+    input[type="text"], input[type="tel"], select, textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .photo-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .photo-preview-grid img {
+      width: 100%;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .detail-gallery {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    .detail-gallery img {
+      width: 180px;
+      height: 140px;
+      object-fit: cover;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+    .comment-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      background: #f9fafb;
+    }
+    .comment-card img {
+      max-width: 190px;
+      border-radius: 8px;
+      margin-top: 6px;
+      display: block;
+    }
+    .avatar-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .avatar-img {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--primary);
+      background: #e5e7eb;
+    }
+    .pay-box {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .nav-btn.active {
+      color: var(--primary);
+      font-weight: 700;
+      background: #eff6ff;
+    }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="brand">🛡️ <span id="brandName">SafeCheck Find</span></div>
+      <div class="lang-bar">
+        <button class="lang-btn active" data-lang="MM" onclick="setLang('MM')">MM</button>
+        <button class="lang-btn" data-lang="EN" onclick="setLang('EN')">EN</button>
+        <button class="lang-btn" data-lang="MZ" onclick="setLang('MZ')">MZ</button>
+        <button class="lang-btn" data-lang="ZOM" onclick="setLang('ZOM')">ZOM</button>
+      </div>
+    </div>
+    <div class="sub-header">
+      <span id="subHeaderText">Myanmar (+95) — ပျောက်ဆုံးပစ္စည်း ရှာဖွေရေးနှင့် တင်သွင်းရန်</span>
+      <span id="headerAccountBadge" style="cursor:pointer;text-decoration:underline" onclick="switchTab('profile')">📱 Account</span>
+    </div>
+    <div class="search-box">
+      <input id="searchInput" type="text" placeholder="ရှာဖွေရန်... (အမည်၊ IMEI၊ နံပါတ်)" oninput="renderFeed()" />
+    </div>
+  </header>
+
+  <main>
+    <!-- CATEGORY FEED VIEW -->
+    <section id="feedView">
+      <div class="card">
+        <div class="section-title">
+          <span id="catTitle">ဖုန်းအမျိုးမျိုး (၁–၁၀ ပုံ)</span>
+          <span class="badge-top">Top 5–10 (1 Month)</span>
+        </div>
+        <p class="muted" id="catDesc">သက်ဆိုင်ရာ အမျိုးအစားအလိုက် တင်တဲ့နေရာနှင့် စာရင်း သီးခြားခွဲထားပါသည်။ ထိပ်ဆုံး ၁ လစာ စာရင်းများကို ဦးစားပေးပြပါသည်။</p>
+        <button class="btn btn-primary" id="openFormBtn" onclick="toggleForm()">+ ပျောက်ဆုံးစာရင်း တင်ရန်</button>
+      </div>
+
+      <!-- CATEGORY SPECIFIC POST FORM -->
+      <div class="card hidden" id="postFormCard">
+        <h3 style="margin:0 0 8px" id="formTitle">ပျောက်ဆုံးပစ္စည်း တင်ရန်</h3>
+        <label>ဓာတ်ပုံ (၁–၁၀ ပုံ၊ ဗီဒီယို မလိုပါ)</label>
+        <input type="file" id="postPhotosInput" accept="image/*" multiple onchange="handlePostPhotos(event)" />
+        <div class="photo-preview-grid" id="postPhotoPreview"></div>
+
+        <div class="grid-2">
+          <div>
+            <label>မြို့နယ်</label>
+            <input type="text" id="fTownship" placeholder="ကလေးမြို့နယ်" />
+          </div>
+          <div>
+            <label>နေရပ်လိပ်စာ</label>
+            <input type="text" id="fPlace" placeholder="Tahan" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>အမည်</label>
+            <input type="text" id="fOwner" placeholder="မောင်မြင့်" />
+          </div>
+          <div>
+            <label>ဖုန်းနံပါတ်</label>
+            <input type="tel" id="fPhone" placeholder="09944102884" />
+          </div>
+        </div>
+
+        <div id="catSpecificFields"></div>
+
+        <label>ကျေးဇူးတင်ဆုကြေး</label>
+        <select id="fReward">
+          <option value="စေတနာအလျောက်">စေတနာအလျောက်</option>
+          <option value="၁၀,၀၀၀ ကျပ်">၁၀,၀၀၀ ကျပ်</option>
+          <option value="၅၀,၀၀၀ ကျပ်" selected>၅၀,၀၀၀ ကျပ်</option>
+          <option value="၂၀၀,၀၀၀ ကျပ်">၂၀၀,၀၀၀ ကျပ်</option>
+          <option value="၅၀၀,၀၀၀ ကျပ်">၅၀၀,၀၀၀ ကျပ်</option>
+        </select>
+
+        <label>ထိပ်ဆုံးတင် အစီအစဉ် (Top 5–10)</label>
+        <select id="fFeaturedPlan" onchange="updatePlanInfo()">
+          <option value="recent">ပုံမှန်စာရင်း (Recent)</option>
+          <option value="free_1m" selected>🔥 ၁ လ အခမဲ့ (၁ လကုန်မှ သက်တမ်းတိုး)</option>
+          <option value="paid_1m">၁ လစာ - ၁၀,၀၀၀ ကျပ်</option>
+          <option value="paid_3m">၃ လစာ - ၂၅,၀၀၀ ကျပ်</option>
+          <option value="paid_5m">၅ လစာ - ၄၀,၀၀၀ ကျပ်</option>
+          <option value="paid_12m">၁၂ လစာ - ၉၀,၀၀၀ ကျပ်</option>
+        </select>
+
+        <div class="pay-box" id="planPayBox">
+          <strong>ငွေလွဲရန် (KPay)</strong><br/>
+          အမည်: <strong>Lian Suan Mang</strong><br/>
+          ဖုန်းနံပါတ်: <strong>09944102884</strong><br/>
+          <span class="muted">၁ လ အခမဲ့ပြီးနောက် ၁လ-၁၀၀၀၀ / ၃လ-၂၅၀၀၀ / ၅လ-၄၀၀၀၀ / ၁၂လ-၉၀၀၀၀ ကျပ်</span>
+        </div>
+
+        <div style="margin-top:12px; display:flex; gap:8px;">
+          <button class="btn btn-success" onclick="submitPost()">တင်မည်</button>
+          <button class="btn btn-outline" onclick="toggleForm()">ပိတ်ရန်</button>
+        </div>
+      </div>
+
+      <!-- TOP 5-10 FEATURED -->
+      <div class="card">
+        <div class="section-title">
+          <span>🔥 ထိပ်ဆုံးနေရာ စာရင်း (Top 5–10)</span>
+        </div>
+        <div id="featuredList"></div>
+      </div>
+
+      <!-- RECENT LIST -->
+      <div class="card">
+        <div class="section-title">
+          <span>📋 လတ်တလော ပျောက်ဆုံးစာရင်းများ</span>
+        </div>
+        <div id="recentList"></div>
+      </div>
+    </section>
+
+    <!-- DETAIL + COMMENT WITH PHOTO VIEW -->
+    <section id="detailView" class="hidden">
+      <button class="btn btn-outline" style="margin-bottom:10px" onclick="backToFeed()">← စာရင်းသို့ ပြန်သွားရန်</button>
+      <div class="card" id="detailContent"></div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px">💬 Comments & Sightings (ဓာတ်ပုံတွဲပို့ရန်)</h3>
+        <div id="commentsList"></div>
+        <label>တွေ့ရှိမှု အကြောင်းအရာ</label>
+        <textarea id="commentText" rows="3" placeholder="ဖုန်း/ပစ္စည်း တွေ့ရှိသည့်နေရာနှင့် အကြောင်းအရာ ရေးပါ..."></textarea>
+        <label>ဓာတ်ပုံ တွဲပို့ရန် (ကင်မရာ / Gallery)</label>
+        <input type="file" id="commentPhotoInput" accept="image/*" />
+        <button class="btn btn-primary" style="margin-top:10px" onclick="submitComment()">Comment ပို့မည်</button>
+      </div>
+    </section>
+
+    <!-- PROFILE VIEW (PHONE ACCOUNT + SETTINGS + MY POSTS, NO GROUPS) -->
+    <section id="profileView" class="hidden">
+      <div class="card" id="phoneAuthCard">
+        <h3 style="margin:0 0 8px">📱 ဖုန်းနံပါတ်ဖြင့် အကောင့်ဖွင့်ရန်</h3>
+        <div id="signedOutBox">
+          <label>Country Code</label>
+          <select id="authCountryCode">
+            <option value="+95" selected>Myanmar (+95)</option>
+            <option value="+91">India (+91)</option>
+            <option value="+66">Thailand (+66)</option>
+          </select>
+          <label>ဖုန်းနံပါတ်</label>
+          <input type="tel" id="authPhoneInput" placeholder="09944102884" />
+          <button class="btn btn-primary" style="margin-top:10px" onclick="loginWithPhone()">အကောင့်ဖွင့် / ဝင်မည်</button>
+        </div>
+        <div id="signedInBox" class="hidden">
+          <div>လက်ရှိ အကောင့်: <strong id="activePhoneLabel"></strong></div>
+          <button class="btn btn-outline" style="margin-top:10px" onclick="logoutPhone()">ထွက်မည် (Sign Out)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 10px">👤 Profile</h3>
+        <div class="avatar-box">
+          <img id="profileAvatar" class="avatar-img" src="" alt="Profile" />
+          <div>
+            <input type="file" id="profileAvatarInput" accept="image/*" onchange="handleProfileAvatar(event)" />
+            <div class="muted" style="margin-top:4px">ပုံကို localStorage တွင် သိမ်းပါမည်။</div>
+          </div>
+        </div>
+        <label>အမည်</label>
+        <input type="text" id="profileNameInput" placeholder="သင့်အမည်" onchange="saveProfileMeta()" />
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px">💳 ထိပ်ဆုံးတင် ဈေးနှုန်းနှင့် ငွေလွဲအချက်အလက်</h3>
+        <div class="muted" style="line-height:1.7">
+          • ဖုန်း / ဆိုင်ကယ် / ယာဉ် / စက်: <strong>၁ လ အခမဲ့</strong> (၁လကုန်မှ)<br/>
+          • ၁ လစာ: <strong>၁၀,၀၀၀ ကျပ်</strong> | ၃ လစာ: <strong>၂၅,၀၀၀ ကျပ်</strong><br/>
+          • ၅ လစာ: <strong>၄၀,၀၀၀ ကျပ်</strong> | ၁၂ လစာ: <strong>၉၀,၀၀၀ ကျပ်</strong><br/>
+          • KPay အမည်: <strong>Lian Suan Mang</strong> | နံပါတ်: <strong>09944102884</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px">⚙️ Settings</h3>
+        <label>ဘာသာစကား (Language)</label>
+        <select id="settingsLangSelect" onchange="setLang(this.value)">
+          <option value="MM">Myanmar (MM)</option>
+          <option value="EN">English (EN)</option>
+          <option value="MZ">Mizo (MZ)</option>
+          <option value="ZOM">Zomi (ZOM)</option>
+        </select>
+        <label style="margin-top:10px">
+          <input type="checkbox" id="notifToggle" checked onchange="saveProfileMeta()" />
+          အသိပေးချက်များ ဖွင့်ထားမည်
+        </label>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px">📌 ကျွန်ုပ်တင်ထားသော ပို့စ်များ</h3>
+        <div id="myPostsList"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px">📜 စည်းမျဉ်းနှင့် လိုအပ်ချက်များ</h3>
+        <p class="muted" style="margin:0;line-height:1.6">
+          ၁။ ပစ္စည်းအစစ်အမှန်အတွက်သာ တင်သွင်းပါ။<br/>
+          ၂။ ဓာတ်ပုံ ၁–၁၀ ပုံ ထည့်နိုင်ပါသည်။<br/>
+          ၃။ တွေ့ရှိသူများ Comment ထဲတွင် သက်သေဓာတ်ပုံနှင့် အကြောင်းအရာ မှန်ကန်စွာ ပို့ပါ။
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- 5 BOTTOM NAV BUTTONS (NO GROUPS) -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-phone" onclick="switchTab('phone')">📱<span>ဖုန်း</span></button>
+    <button class="nav-btn" id="nav-cycle" onclick="switchTab('cycle')">🏍️<span>ဆိုင်ကယ်</span></button>
+    <button class="nav-btn" id="nav-motor" onclick="switchTab('motor')">🚐<span>ယာဉ်</span></button>
+    <button class="nav-btn" id="nav-machine" onclick="switchTab('machine')">⚙️<span>စက်</span></button>
+    <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')">👤<span>Profile</span></button>
+  </nav>
+
+  <script>
+    const STORAGE_KEYS = {
+      posts: 'safecheck_find_posts_v2',
+      lang: 'safecheck_find_lang_v1',
+      avatar: 'safecheck_find_avatar_v1',
+      profile: 'safecheck_find_profile_v1',
+      phone: 'safecheck_find_phone_v1'
+    };
+
+    const I18N = {
+      MM: {
+        sub: 'Myanmar (+95) — ပျောက်ဆုံးပစ္စည်း ရှာဖွေရေးနှင့် တင်သွင်းရန်',
+        phone: 'ဖုန်းအမျိုးမျိုး (၁–၁၀ ပုံ)',
+        cycle: 'ဆိုင်ကယ်အမျိုးမျိုး (၁–၁၀ ပုံ)',
+        motor: 'ယာဉ်အမျိုးမျိုး (၁–၁၀ ပုံ)',
+        machine: 'စက်အမျိုးမျိုး (၁–၁၀ ပုံ)'
+      },
+      EN: {
+        sub: 'Myanmar (+95) — Lost Asset Recovery & Registry',
+        phone: 'Phones (1–10 Photos)',
+        cycle: 'Motorcycles (1–10 Photos)',
+        motor: 'Vehicles (1–10 Photos)',
+        machine: 'Machines (1–10 Photos)'
+      },
+      MZ: {
+        sub: 'Myanmar (+95) — Thil bo zawngna leh dahna',
+        phone: 'Phone chi hrang hrang (1–10)',
+        cycle: 'Bike chi hrang hrang (1–10)',
+        motor: 'Motor chi hrang hrang (1–10)',
+        machine: 'Khawl chi hrang hrang (1–10)'
+      },
+      ZOM: {
+        sub: 'Myanmar (+95) — Van mang zon na leh khum na',
+        phone: 'Phone nam tuamtuam (1–10)',
+        cycle: 'Cycle nam tuamtuam (1–10)',
+        motor: 'Motor nam tuamtuam (1–10)',
+        machine: 'Set nam tuamtuam (1–10)'
+      }
+    };
+
+    const SEED_POSTS = [
+      { id: 'P-1', category: 'phone', title: 'OPPO (RMX3830)', township: 'ကလေးမြို့နယ်', place: 'Tahan', owner: 'မောင်မြင့်', phone: '09944102884', meta: 'IMEI: 123456789012345', reward: '၅၀,၀၀၀ ကျပ်', plan: 'free_1m', featured: true, photos: [], comments: [] },
+      { id: 'P-2', category: 'cycle', title: 'Kenbo 125', township: 'ကလေးမြို့နယ်', place: 'မြို့လယ်', owner: 'ကိုဇော်', phone: '09770000001', meta: 'License: MDY-1234', reward: '၁၀၀,၀၀၀ ကျပ်', plan: 'free_1m', featured: true, photos: [], comments: [] },
+      { id: 'P-3', category: 'motor', title: 'မှန်လုံ (2010)', township: 'ကလေးမြို့နယ်', place: 'ဗိုလ်ချုပ်လမ်း', owner: 'ဦးထွန်း', phone: '09770000002', meta: 'Plate: 9A-4421', reward: '၂၀၀,၀၀၀ ကျပ်', plan: 'free_1m', featured: true, photos: [], comments: [] },
+      { id: 'P-4', category: 'machine', title: 'မီးစက် (Generator)', township: 'ကလေးမြို့နယ်', place: 'တောင်ဖီလာ', owner: 'ကိုစိုး', phone: '09770000003', meta: 'Model: GX-3500', reward: '၅၀,၀၀၀ ကျပ်', plan: 'free_1m', featured: true, photos: [], comments: [] }
+    ];
+
+    let currentTab = 'phone';
+    let currentLang = localStorage.getItem(STORAGE_KEYS.lang) || 'MM';
+    let draftPhotos = [];
+    let activePostId = null;
+
+    function getPosts() {
+      const raw = localStorage.getItem(STORAGE_KEYS.posts);
+      if (!raw) {
+        localStorage.setItem(STORAGE_KEYS.posts, JSON.stringify(SEED_POSTS));
+        return [...SEED_POSTS];
+      }
+      try { return JSON.parse(raw); } catch { return [...SEED_POSTS]; }
+    }
+
+    function savePosts(posts) {
+      localStorage.setItem(STORAGE_KEYS.posts, JSON.stringify(posts));
+    }
+
+    function normalizePhone(code, raw) {
+      let digits = (raw || '').replace(/\D/g, '');
+      if (code === '+95' && digits.startsWith('0')) digits = digits.slice(1);
+      return code + digits;
+    }
+
+    function loginWithPhone() {
+      const code = document.getElementById('authCountryCode').value;
+      const raw = document.getElementById('authPhoneInput').value.trim();
+      const digits = raw.replace(/\D/g, '');
+      if (digits.length < 7) {
+        alert('မှန်ကန်သော ဖုန်းနံပါတ် ထည့်ပါ။');
+        return;
+      }
+      const fullPhone = normalizePhone(code, raw);
+      localStorage.setItem(STORAGE_KEYS.phone, fullPhone);
+      updateAccountBadge();
+      renderPhoneAuth();
+      alert('ဖုန်းနံပါတ်ဖြင့် အကောင့်ဝင်ပြီးပါပြီ: ' + fullPhone);
+    }
+
+    function logoutPhone() {
+      localStorage.removeItem(STORAGE_KEYS.phone);
+      updateAccountBadge();
+      renderPhoneAuth();
+    }
+
+    function renderPhoneAuth() {
+      const saved = localStorage.getItem(STORAGE_KEYS.phone);
+      const outBox = document.getElementById('signedOutBox');
+      const inBox = document.getElementById('signedInBox');
+      const label = document.getElementById('activePhoneLabel');
+      if (!outBox || !inBox) return;
+      if (saved) {
+        outBox.classList.add('hidden');
+        inBox.classList.remove('hidden');
+        if (label) label.textContent = saved;
+      } else {
+        inBox.classList.add('hidden');
+        outBox.classList.remove('hidden');
+      }
+    }
+
+    function updateAccountBadge() {
+      const saved = localStorage.getItem(STORAGE_KEYS.phone);
+      const badge = document.getElementById('headerAccountBadge');
+      if (badge) badge.textContent = saved ? '📱 ' + saved : '📱 Login';
+    }
+
+    function setLang(lang) {
+      currentLang = I18N[lang] ? lang : 'MM';
+      localStorage.setItem(STORAGE_KEYS.lang, currentLang);
+      document.querySelectorAll('.lang-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.lang === currentLang);
+      });
+      const sel = document.getElementById('settingsLangSelect');
+      if (sel) sel.value = currentLang;
+      document.getElementById('subHeaderText').textContent = I18N[currentLang].sub;
+      updateCategoryLabels();
+    }
+
+    function updateCategoryLabels() {
+      const map = I18N[currentLang] || I18N.MM;
+      if (currentTab !== 'profile') {
+        document.getElementById('catTitle').textContent = map[currentTab] || map.phone;
+      }
+    }
+
+    function renderCategoryFields() {
+      const box = document.getElementById('catSpecificFields');
+      if (currentTab === 'phone') {
+        box.innerHTML = `
+          <div class="grid-2">
+            <div><label>Brand / Model</label><input id="fTitle" type="text" placeholder="OPPO RMX3830" /></div>
+            <div><label>IMEI</label><input id="fMeta1" type="text" placeholder="123456789012345" /></div>
+          </div>
+          <label>RAM / Color</label><input id="fMeta2" type="text" placeholder="4GB / Blue" />
+        `;
+      } else if (currentTab === 'cycle') {
+        box.innerHTML = `
+          <div class="grid-2">
+            <div><label>ဆိုင်ကယ်အမျိုးအစား</label><input id="fTitle" type="text" placeholder="Kenbo 125" /></div>
+            <div><label>လိုင်စင်နံပါတ်</label><input id="fMeta1" type="text" placeholder="MDY-1234" /></div>
+          </div>
+          <label>အရောင် / Chassis</label><input id="fMeta2" type="text" placeholder="Black" />
+        `;
+      } else if (currentTab === 'motor') {
+        box.innerHTML = `
+          <div class="grid-2">
+            <div><label>ယာဉ်အမျိုးအစား/မော်ဒယ်</label><input id="fTitle" type="text" placeholder="မှန်လုံ 2010" /></div>
+            <div><label>ယာဉ်နံပါတ်</label><input id="fMeta1" type="text" placeholder="9A-4421" /></div>
+          </div>
+          <label>အရောင် / မှတ်ချက်</label><input id="fMeta2" type="text" placeholder="White" />
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="grid-2">
+            <div><label>စက်အမျိုးအစား</label><input id="fTitle" type="text" placeholder="မီးစက် / Generator" /></div>
+            <div><label>Serial / Model</label><input id="fMeta1" type="text" placeholder="GX-3500" /></div>
+          </div>
+          <label>အခြားအချက်အလက်</label><input id="fMeta2" type="text" placeholder="Red" />
+        `;
+      }
+    }
+
+    function updatePlanInfo() {
+      const plan = document.getElementById('fFeaturedPlan').value;
+      const box = document.getElementById('planPayBox');
+      const labels = {
+        recent: 'ပုံမှန်စာရင်း (Recent)',
+        free_1m: '၁ လ အခမဲ့ (၁ လကုန်မှ သက်တမ်းတိုးရန်)',
+        paid_1m: '၁ လစာ - ၁၀,၀၀၀ ကျပ်',
+        paid_3m: '၃ လစာ - ၂၅,၀၀၀ ကျပ်',
+        paid_5m: '၅ လစာ - ၄၀,၀၀၀ ကျပ်',
+        paid_12m: '၁၂ လစာ - ၉၀,၀၀၀ ကျပ်'
+      };
+      box.innerHTML = `
+        <strong>ရွေးချယ်ထားသော အစီအစဉ်:</strong> ${labels[plan] || ''}<br/>
+        <strong>KPay ငွေလွဲရန်:</strong> Lian Suan Mang — <strong>09944102884</strong>
+      `;
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById('nav-' + tab)?.classList.add('active');
+
+      const feedView = document.getElementById('feedView');
+      const detailView = document.getElementById('detailView');
+      const profileView = document.getElementById('profileView');
+
+      detailView.classList.add('hidden');
+      document.getElementById('postFormCard').classList.add('hidden');
+
+      if (tab === 'profile') {
+        feedView.classList.add('hidden');
+        profileView.classList.remove('hidden');
+        renderProfile();
+      } else {
+        profileView.classList.add('hidden');
+        feedView.classList.remove('hidden');
+        updateCategoryLabels();
+        renderCategoryFields();
+        renderFeed();
+      }
+    }
+
+    function toggleForm() {
+      renderCategoryFields();
+      const savedPhone = localStorage.getItem(STORAGE_KEYS.phone);
+      const phoneInput = document.getElementById('fPhone');
+      if (phoneInput && savedPhone && !phoneInput.value) phoneInput.value = savedPhone;
+      document.getElementById('postFormCard').classList.toggle('hidden');
+    }
+
+    function handlePostPhotos(event) {
+      const files = Array.from(event.target.files || []).slice(0, 10);
+      draftPhotos = [];
+      const preview = document.getElementById('postPhotoPreview');
+      preview.innerHTML = '';
+
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          draftPhotos.push(reader.result);
+          const img = document.createElement('img');
+          img.src = reader.result;
+          preview.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function submitPost() {
+      const title = (document.getElementById('fTitle')?.value || '').trim();
+      if (!title) {
+        alert('ပစ္စည်းအမည်/မော်ဒယ် ထည့်ပါ။');
+        return;
+      }
+      const plan = document.getElementById('fFeaturedPlan').value;
+      const posts = getPosts();
+      const newPost = {
+        id: 'P-' + Date.now(),
+        category: currentTab,
+        title,
+        township: document.getElementById('fTownship').value.trim() || 'ကလေးမြို့နယ်',
+        place: document.getElementById('fPlace').value.trim() || '-',
+        owner: document.getElementById('fOwner').value.trim() || 'User',
+        phone: document.getElementById('fPhone').value.trim() || localStorage.getItem(STORAGE_KEYS.phone) || '-',
+        meta: `${document.getElementById('fMeta1')?.value || ''} ${document.getElementById('fMeta2')?.value || ''}`.trim(),
+        reward: document.getElementById('fReward').value,
+        plan,
+        featured: plan !== 'recent',
+        photos: draftPhotos,
+        comments: []
+      };
+      posts.unshift(newPost);
+      savePosts(posts);
+      draftPhotos = [];
+      document.getElementById('postPhotoPreview').innerHTML = '';
+      document.getElementById('postFormCard').classList.add('hidden');
+      renderFeed();
+      alert('တင်ပြီးပါပြီ။');
+    }
+
+    function renderFeed() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      const all = getPosts().filter(p => p.category === currentTab);
+      const filtered = q
+        ? all.filter(p => [p.title, p.township, p.place, p.meta, p.owner, p.phone].join(' ').toLowerCase().includes(q))
+        : all;
+
+      const featured = filtered.filter(p => p.featured).slice(0, 10);
+      const recent = filtered.filter(p => !p.featured);
+
+      const renderCard = (p) => {
+        const thumb = p.photos && p.photos[0] ? p.photos[0] : '';
+        const planTag = p.plan === 'free_1m' ? '🔥 ၁ လ အခမဲ့ (Top)' : (p.featured ? '🔥 Top Featured' : '✓ Verified');
+        return `
+          <div class="post-item ${p.featured ? 'featured' : ''}" onclick="openDetail('${p.id}')">
+            <img class="post-thumb" src="${thumb}" alt="${p.title}" onerror="this.style.background='#e5e7eb'" />
+            <div>
+              <strong>${p.title}</strong>
+              <div class="muted">📍 ${p.township}, ${p.place}</div>
+              <div class="muted">ဆုကြေး: ${p.reward}</div>
+              <span class="badge-ver">${planTag}</span>
+            </div>
+          </div>
+        `;
+      };
+
+      document.getElementById('featuredList').innerHTML =
+        featured.length ? featured.map(renderCard).join('') : '<div class="muted">ထိပ်ဆုံးစာရင်း မရှိသေးပါ။</div>';
+      document.getElementById('recentList').innerHTML =
+        recent.length ? recent.map(renderCard).join('') : '<div class="muted">လတ်တလောစာရင်း မရှိသေးပါ။</div>';
+    }
+
+    function openDetail(id) {
+      const post = getPosts().find(p => p.id === id);
+      if (!post) return;
+      activePostId = id;
+
+      document.getElementById('feedView').classList.add('hidden');
+      document.getElementById('profileView').classList.add('hidden');
+      document.getElementById('detailView').classList.remove('hidden');
+
+      const gallery = (post.photos || []).map(src => `<img src="${src}" alt="photo" />`).join('');
+      document.getElementById('detailContent').innerHTML = `
+        <h3 style="margin:0 0 6px">${post.title}</h3>
+        <div class="muted">ID: ${post.id} | ${post.featured ? '🔥 Top Featured' : 'Verified'}</div>
+        <div class="detail-gallery" style="margin:10px 0">${gallery || '<span class="muted">ဓာတ်ပုံ မတင်ထားပါ</span>'}</div>
+        <div>📍 ${post.township}, ${post.place}</div>
+        <div>👤 ${post.owner} | 📞 ${post.phone}</div>
+        <div>ℹ️ ${post.meta || '-'}</div>
+        <div>💰 ဆုကြေး: <strong>${post.reward}</strong></div>
+      `;
+      renderComments(post);
+    }
+
+    function renderComments(post) {
+      const list = post.comments || [];
+      document.getElementById('commentsList').innerHTML = list.length
+        ? list.map(c => `
+            <div class="comment-card">
+              <div>${c.text}</div>
+              ${c.photo ? `<img src="${c.photo}" alt="sighting photo" />` : ''}
+              <div class="muted">${c.time || ''}</div>
+            </div>
+          `).join('')
+        : '<div class="muted">Comment မရှိသေးပါ။</div>';
+    }
+
+    function submitComment() {
+      const text = document.getElementById('commentText').value.trim();
+      const file = document.getElementById('commentPhotoInput').files?.[0];
+      if (!text && !file) {
+        alert('အကြောင်းအရာ သို့မဟုတ် ဓာတ်ပုံ ထည့်ပါ။');
+        return;
+      }
+
+      const saveWithPhoto = (photoData) => {
+        const posts = getPosts();
+        const idx = posts.findIndex(p => p.id === activePostId);
+        if (idx === -1) return;
+        posts[idx].comments = posts[idx].comments || [];
+        posts[idx].comments.push({
+          text: text || '(ဓာတ်ပုံပို့ထားသည်)',
+          photo: photoData || '',
+          time: new Date().toLocaleString()
+        });
+        savePosts(posts);
+        document.getElementById('commentText').value = '';
+        document.getElementById('commentPhotoInput').value = '';
+        renderComments(posts[idx]);
+      };
+
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = () => saveWithPhoto(reader.result);
+        reader.readAsDataURL(file);
+      } else {
+        saveWithPhoto('');
+      }
+    }
+
+    function backToFeed() {
+      activePostId = null;
+      document.getElementById('detailView').classList.add('hidden');
+      document.getElementById('feedView').classList.remove('hidden');
+      renderFeed();
+    }
+
+    function handleProfileAvatar(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        localStorage.setItem(STORAGE_KEYS.avatar, reader.result);
+        document.getElementById('profileAvatar').src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveProfileMeta() {
+      const meta = {
+        name: document.getElementById('profileNameInput').value.trim(),
+        notif: document.getElementById('notifToggle').checked
+      };
+      localStorage.setItem(STORAGE_KEYS.profile, JSON.stringify(meta));
+    }
+
+    function renderProfile() {
+      renderPhoneAuth();
+      const avatar = localStorage.getItem(STORAGE_KEYS.avatar);
+      if (avatar) document.getElementById('profileAvatar').src = avatar;
+      const meta = JSON.parse(localStorage.getItem(STORAGE_KEYS.profile) || '{}');
+      document.getElementById('profileNameInput').value = meta.name || '';
+      document.getElementById('notifToggle').checked = meta.notif !== false;
+      document.getElementById('settingsLangSelect').value = currentLang;
+
+      const posts = getPosts();
+      document.getElementById('myPostsList').innerHTML = posts.length
+        ? posts.map(p => `<div class="comment-card"><strong>${p.title}</strong> <span class="muted">(${p.category})</span></div>`).join('')
+        : '<div class="muted">ပို့စ် မရှိသေးပါ။</div>';
+    }
+
+    updateAccountBadge();
+    setLang(currentLang);
+    renderCategoryFields();
+    updatePlanInfo();
+    renderFeed();
+  </script>
+</body>
+</html>
