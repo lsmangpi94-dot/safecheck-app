@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeCheck Find</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0b579b" />
+  <style>
+    :root {
+      --primary: #0b579b;
+      --primary-dark: #084277;
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #d1d5db;
+      --verified-bg: #dcfce7;
+      --verified-text: #166534;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 88px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 10px 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sub-header {
+      font-size: 12px;
+      opacity: 0.95;
+      margin-top: 4px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      margin-top: 7px;
+      display: flex;
+      gap: 6px;
+    }
+    .search-box input {
+      flex: 1;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+    }
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      margin: 0 0 8px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .badge-free {
+      background: var(--verified-bg);
+      color: var(--verified-text);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-sm {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: #15803d; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .post-item {
+      display: flex;
+      gap: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      background: #fff;
+      cursor: pointer;
+    }
+    .post-thumb {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #e5e7eb;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      color: var(--primary-dark);
+      border: 1px solid var(--border);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin: 8px 0 4px;
+    }
+    input[type="text"], input[type="tel"], select, textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .photo-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .photo-preview-grid img {
+      width: 100%;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .detail-gallery {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    .detail-gallery img {
+      width: 180px;
+      height: 140px;
+      object-fit: cover;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+    .comment-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      background: #f9fafb;
+    }
+    .comment-card img {
+      max-width: 190px;
+      border-radius: 8px;
+      margin-top: 6px;
+      display: block;
+    }
+    .avatar-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .avatar-wrap {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      background: #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+    .avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .pledge-box {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    .menu-wrap { position: relative; }
+    .menu-dots {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .menu-dropdown {
+      position: absolute;
+      right: 0;
+      top: 34px;
+      z-index: 20;
+      min-width: 132px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+      overflow: hidden;
+    }
+    .menu-dropdown button {
+      width: 100%;
+      border: none;
+      background: #fff;
+      text-align: left;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .menu-dropdown button:hover { background: #f3f4f6; }
+    .menu-dropdown button.danger { color: #dc2626; }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .nav-btn.active {
+      color: var(--primary);
+      font-weight: 700;
+      background: #eff6ff;
+    }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="brand">🛡️ <span>SafeCheck Find</span></div>
+      <span class="badge-free">FREE / GLOBAL</span>
+    </div>
+    <div class="sub-header">
+      <span id="subHeaderText">ပျောက်ဆုံးပစ္စည်း ရှာဖွေရေးနှင့် တင်သွင်းရန်</span>
+      <span id="headerAccountBadge" style="cursor:pointer;text-decoration:underline" onclick="switchTab('profile')">📱 Login</span>
+    </div>
+    <div class="search-box">
+      <input id="searchInput" type="text" placeholder="ရှာဖွေရန်... (အမည်၊ IMEI၊ နံပါတ်)" oninput="renderFeed()" />
+    </div>
+  </header>
+
+  <main>
+    <!-- FEED VIEW -->
+    <section id="feedView">
+      <div class="card">
+        <div class="section-title">
+          <span id="catTitle">ဖုန်းအမျိုးမျိုး (၁–၁၀ ပုံ)</span>
+          <span class="badge-free" id="freeBadgeText">အခမဲ့ (Free)</span>
+        </div>
+        <p class="muted" id="catDesc">အမျိုးအစားအလိုက် ပျောက်ဆုံးစာရင်းများကို အခမဲ့ တင်သွင်းနိုင်ပြီး ဖုန်း သို့မဟုတ် Comment မှတစ်ဆင့် တိုက်ရိုက်ဆက်သွယ်နိုင်ပါသည်။</p>
+        <button class="btn btn-primary" id="openFormBtn" onclick="toggleForm()">+ ပျောက်ဆုံးစာရင်း တင်ရန်</button>
+      </div>
+
+      <!-- FREE POST FORM -->
+      <div class="card hidden" id="postFormCard">
+        <h3 style="margin:0 0 8px" id="formTitleText">ပျောက်ဆုံးပစ္စည်း တင်ရန် (အခမဲ့)</h3>
+
+        <label id="lblPhotos">ဓာတ်ပုံ (၁–၁၀ ပုံ၊ ဗီဒီယို မလိုပါ)</label>
+        <input type="file" id="postPhotosInput" accept="image/*" multiple onchange="handlePostPhotos(event)" />
+        <div class="photo-preview-grid" id="postPhotoPreview"></div>
+
+        <div class="grid-2">
+          <div>
+            <label id="lblTownship">မြို့နယ် / ဒေသ</label>
+            <input type="text" id="fTownship" placeholder="ကလေးမြို့နယ်" />
+          </div>
+          <div>
+            <label id="lblPlace">နေရပ်လိပ်စာ</label>
+            <input type="text" id="fPlace" placeholder="Tahan" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label id="lblOwner">အမည်</label>
+            <input type="text" id="fOwner" placeholder="မောင်မြင့်" />
+          </div>
+          <div>
+            <label id="lblPhone">ဖုန်းနံပါတ်</label>
+            <input type="tel" id="fPhone" placeholder="09944102884" />
+          </div>
+        </div>
+
+        <div id="catSpecificFields"></div>
+
+        <div class="pledge-box">
+          <label style="display:flex;align-items:flex-start;gap:8px;margin:0;cursor:pointer;font-weight:600">
+            <input type="checkbox" id="rewardPledgeCheck" checked style="margin-top:2px" />
+            <span id="pledgeCheckboxText">ပစ္စည်းကို မျက်မြင်စစ်ဆေးပြီး လက်ခံမှသာ ဆုကြေးပေးမည် (မစစ်ဆေးမမြင်ရဘဲ ငွေကြိုမလွှဲရပါ)။</span>
+          </label>
+        </div>
+
+        <div style="margin-top:12px;display:flex;gap:8px;">
+          <button class="btn btn-success" id="submitPostBtn" onclick="submitPost()">တင်မည်</button>
+          <button class="btn btn-outline" id="closeFormBtn" onclick="toggleForm()">ပိတ်ရန်</button>
+        </div>
+      </div>
+
+      <!-- LIST -->
+      <div class="card">
+        <div class="section-title">
+          <span id="listTitleText">📋 ပျောက်ဆုံးစာရင်းများ</span>
+        </div>
+        <div id="recentList"></div>
+      </div>
+    </section>
+
+    <!-- DETAIL + COMMENT VIEW -->
+    <section id="detailView" class="hidden">
+      <button class="btn btn-outline" style="margin-bottom:10px" id="backToFeedBtn" onclick="backToFeed()">← စာရင်းသို့ ပြန်သွားရန်</button>
+      <div class="card" id="detailContent"></div>
+
+      <div class="card">
+        <div class="section-title">
+          <span id="commentsTitleText">💬 Comments & Sightings</span>
+          <button class="btn btn-outline btn-sm" style="border-color:#dc2626;color:#dc2626" id="deleteMyCommentsBtn" onclick="deleteMyComments(activePostId)">ကိုယ့် Comment အကုန်ဖျက်</button>
+        </div>
+        <div id="commentsList"></div>
+        <label id="lblCommentText">တွေ့ရှိမှု / ဆွေးနွေးချက်</label>
+        <textarea id="commentText" rows="3" placeholder="တွေ့ရှိသည့်နေရာ သို့မဟုတ် ဆွေးနွေးချက် ရေးပါ..."></textarea>
+        <label id="lblCommentPhoto">ဓာတ်ပုံ တွဲပို့ရန် (Optional)</label>
+        <input type="file" id="commentPhotoInput" accept="image/*" />
+        <button class="btn btn-primary" style="margin-top:10px" id="submitCommentBtn" onclick="submitComment()">Comment ပို့မည်</button>
+      </div>
+    </section>
+
+    <!-- EDIT POST VIEW -->
+    <section id="editPostView" class="hidden">
+      <button class="btn btn-outline" style="margin-bottom:10px" onclick="cancelEditPost()">← မလုပ်တော့ပါ</button>
+      <div class="card">
+        <h3 style="margin:0 0 8px">✏️ ပို့စ်စာသား ပြန်ပြင်ရန်</h3>
+        <input type="hidden" id="editPostId" />
+
+        <label>ပစ္စည်းအမည် / မော်ဒယ်</label>
+        <input type="text" id="editTitle" />
+
+        <div class="grid-2">
+          <div>
+            <label>မြို့နယ် / ဒေသ</label>
+            <input type="text" id="editTownship" />
+          </div>
+          <div>
+            <label>နေရပ်လိပ်စာ</label>
+            <input type="text" id="editPlace" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>အမည်</label>
+            <input type="text" id="editOwner" />
+          </div>
+          <div>
+            <label>ဖုန်းနံပါတ်</label>
+            <input type="tel" id="editPhone" />
+          </div>
+        </div>
+
+        <label>အခြားအချက်အလက် (IMEI / License / Model)</label>
+        <input type="text" id="editMeta" />
+
+        <div class="pledge-box">
+          <label style="display:flex;align-items:flex-start;gap:8px;margin:0;cursor:pointer;font-weight:600">
+            <input type="checkbox" id="editPledgeCheck" style="margin-top:2px" />
+            <span id="editPledgeText">ပစ္စည်းကို မျက်မြင်စစ်ဆေးပြီး လက်ခံမှသာ ဆုကြေးပေးမည် (မစစ်ဆေးမမြင်ရဘဲ ငွေကြိုမလွှဲရပါ)။</span>
+          </label>
+        </div>
+
+        <div style="margin-top:12px;display:flex;gap:8px;">
+          <button class="btn btn-primary" onclick="saveEditedPost()">သိမ်းမည်</button>
+          <button class="btn btn-outline" onclick="cancelEditPost()">ပိတ်ရန်</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROFILE & SETTINGS VIEW -->
+    <section id="profileView" class="hidden">
+      <div class="card">
+        <h3 style="margin:0 0 8px" id="authTitleText">📱 ဖုန်းနံပါတ်ဖြင့် အကောင့်ဖွင့်ရန်</h3>
+        <div id="signedOutBox">
+          <label>Country Code</label>
+          <select id="authCountryCode">
+            <option value="+95" selected>Myanmar (+95)</option>
+            <option value="+66">Thailand (+66)</option>
+            <option value="+86">China (+86)</option>
+            <option value="+91">India (+91)</option>
+            <option value="+82">Korea (+82)</option>
+            <option value="+1">Other / Global (+)</option>
+          </select>
+          <label id="lblAuthPhone">ဖုန်းနံပါတ်</label>
+          <input type="tel" id="authPhoneInput" placeholder="09944102884" />
+          <button class="btn btn-primary" style="margin-top:10px" id="loginBtnText" onclick="loginWithPhone()">အကောင့်ဖွင့် / ဝင်မည်</button>
+        </div>
+        <div id="signedInBox" class="hidden">
+          <div><span id="activePhonePrefix">လက်ရှိ အကောင့်:</span> <strong id="activePhoneLabel"></strong></div>
+          <button class="btn btn-outline" style="margin-top:10px" id="logoutBtnText" onclick="logoutPhone()">ထွက်မည် (Sign Out)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 10px">👤 Profile</h3>
+        <div class="avatar-box">
+          <div class="avatar-wrap" id="profileAvatarWrap">U</div>
+          <div>
+            <input type="file" id="profileAvatarInput" accept="image/*" onchange="handleProfileAvatar(event)" />
+            <div class="muted" style="margin-top:4px">localStorage တွင် သိမ်းပါမည်။</div>
+          </div>
+        </div>
+        <label id="lblProfileName">အမည်</label>
+        <input type="text" id="profileNameInput" placeholder="သင့်အမည်" onchange="saveProfileMeta()" />
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px" id="settingsTitleText">⚙️ Settings (ဘာသာစကား ၇ မျိုး)</h3>
+        <label id="lblLangSelect">ဘာသာစကား (Language)</label>
+        <select id="settingsLangSelect" onchange="setLang(this.value)">
+          <option value="MM">Myanmar (မြန်မာ)</option>
+          <option value="EN">English</option>
+          <option value="TH">ไทย (Thailand)</option>
+          <option value="ZH">中文 (China)</option>
+          <option value="HI">हिन्दी (India Hindi)</option>
+          <option value="MZ">Mizo (India Mizo)</option>
+          <option value="KO">한국어 (Korea)</option>
+        </select>
+        <label style="margin-top:10px;display:flex;align-items:center;gap:8px">
+          <input type="checkbox" id="notifToggle" checked onchange="saveProfileMeta()" />
+          <span id="notifLabelText">အသိပေးချက်များ ဖွင့်ထားမည်</span>
+        </label>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px" id="myPostsTitleText">📌 ကျွန်ုပ်တင်ထားသော ပို့စ်များ</h3>
+        <div id="myPostsList"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px" id="rulesTitleText">📜 စည်းမျဉ်း</h3>
+        <p class="muted" style="margin:0;line-height:1.6" id="rulesBodyText">
+          • အခမဲ့ တင်သွင်းနိုင်ပါသည်။<br/>
+          • ပစ္စည်းပျောက်ဆုံးသူက ပစ္စည်းကို မျက်မြင်စစ်ဆေးပြီး လက်ခံမှသာ ဆုကြေးပေးရပါမည်။<br/>
+          • ပစ္စည်းမစစ်ဆေးမမြင်ရဘဲ ကြိုတင်ငွေလွှဲခိုင်းခြင်းများကို သတိထားပါ (ငွေကြိုမလွှဲရပါ)။<br/>
+          • တွေ့ရှိသူများ ဖုန်း သို့မဟုတ် Comment မှတစ်ဆင့် တိုက်ရိုက်ဆွေးနွေးနိုင်ပါသည်။
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-phone" onclick="switchTab('phone')">📱<span>ဖုန်း</span></button>
+    <button class="nav-btn" id="nav-cycle" onclick="switchTab('cycle')">🏍️<span>ဆိုင်ကယ်</span></button>
+    <button class="nav-btn" id="nav-motor" onclick="switchTab('motor')">🚐<span>ယာဉ်</span></button>
+    <button class="nav-btn" id="nav-machine" onclick="switchTab('machine')">⚙️<span>စက်</span></button>
+    <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')">👤<span>Profile</span></button>
+  </nav>
+
+  <script>
+    const STORAGE_KEYS = {
+      posts: 'safecheck_find_posts_free_v1',
+      lang: 'safecheck_find_lang_7_v1',
+      avatar: 'safecheck_find_avatar_v1',
+      profile: 'safecheck_find_profile_v1',
+      phone: 'safecheck_find_phone_v1'
+    };
+
+    const CAT_ICONS = {
+      phone: '📱',
+      cycle: '🏍️',
+      motor: '🚐',
+      machine: '⚙️'
+    };
+
+    const SEED_IDS = new Set(['P-1', 'P-2', 'P-3', 'P-4']);
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    const LANGS_7 = {
+      MM: {
+        sub: 'ပျောက်ဆုံးပစ္စည်း ရှာဖွေရေးနှင့် တင်သွင်းရန်',
+        search: 'ရှာဖွေရန်... (အမည်၊ IMEI၊ နံပါတ်)',
+        phone: 'ဖုန်းအမျိုးမျိုး (၁–၁၀ ပုံ)',
+        cycle: 'ဆိုင်ကယ်အမျိုးမျိုး (၁–၁၀ ပုံ)',
+        motor: 'ယာဉ်အမျိုးမျိုး (၁–၁၀ ပုံ)',
+        machine: 'စက်အမျိုးမျိုး (၁–၁၀ ပုံ)',
+        navPhone: 'ဖုန်း', navCycle: 'ဆိုင်ကယ်', navMotor: 'ယာဉ်', navMachine: 'စက်', navProfile: 'Profile',
+        freeBadge: 'အခမဲ့ (Free)',
+        openForm: '+ ပျောက်ဆုံးစာရင်း တင်ရန်',
+        formTitle: 'ပျောက်ဆုံးပစ္စည်း တင်ရန် (အခမဲ့)',
+        listTitle: '📋 ပျောက်ဆုံးစာရင်းများ',
+        pledge: 'ပစ္စည်းကို မျက်မြင်စစ်ဆေးပြီး လက်ခံမှသာ ဆုကြေးပေးမည် (မစစ်ဆေးမမြင်ရဘဲ ငွေကြိုမလွှဲရပါ)။',
+        editBtn: 'ပြင်မည်', deleteBtn: 'ဖျက်မည်', shareBtn: 'Share',
+        authTitle: '📱 ဖုန်းနံပါတ်ဖြင့် အကောင့်ဖွင့်ရန်',
+        loginBtn: 'အကောင့်ဖွင့် / ဝင်မည်',
+        logoutBtn: 'ထွက်မည် (Sign Out)',
+        myPosts: '📌 ကျွန်ုပ်တင်ထားသော ပို့စ်များ',
+        rulesHtml: '• အခမဲ့ တင်သွင်းနိုင်ပါသည်။<br/>• ပစ္စည်းပျောက်ဆုံးသူက ပစ္စည်းကို မျက်မြင်စစ်ဆေးပြီး လက်ခံမှသာ ဆုကြေးပေးရပါမည်။<br/>• ပစ္စည်းမစစ်ဆေးမမြင်ရဘဲ ကြိုတင်ငွေလွှဲခိုင်းခြင်းများကို သတိထားပါ (ငွေကြိုမလွှဲရပါ)။<br/>• တွေ့ရှိသူများ ဖုန်း သို့မဟုတ် Comment မှတစ်ဆင့် တိုက်ရိုက်ဆွေးနွေးနိုင်ပါသည်။'
+      },
+      EN: {
+        sub: 'Global Free Lost Item Recovery & Registry',
+        search: 'Search... (Name, IMEI, Plate)',
+        phone: 'Phones (1–10 Photos)',
+        cycle: 'Motorcycles (1–10 Photos)',
+        motor: 'Vehicles (1–10 Photos)',
+        machine: 'Machines (1–10 Photos)',
+        navPhone: 'Phone', navCycle: 'Cycle', navMotor: 'Motor', navMachine: 'Machine', navProfile: 'Profile',
+        freeBadge: 'Free',
+        openForm: '+ Post Lost Item',
+        formTitle: 'Post Lost Item (Free)',
+        listTitle: '📋 Lost Item Listings',
+        pledge: 'Reward is paid only after inspecting and receiving the actual item (never send advance payment).',
+        editBtn: 'Edit', deleteBtn: 'Delete', shareBtn: 'Share',
+        authTitle: '📱 Sign In with Phone',
+        loginBtn: 'Create / Sign In',
+        logoutBtn: 'Sign Out',
+        myPosts: '📌 My Posts',
+        rulesHtml: '• Free to post.<br/>• Reward is paid only after the owner inspects and receives the actual item.<br/>• Never send advance money before inspecting the item.<br/>• Contact directly by phone or comment.'
+      },
+      TH: {
+        sub: 'แจ้งและค้นหาของหายฟรีทั่วโลก',
+        search: 'ค้นหา... (ชื่อ, IMEI, ทะเบียน)',
+        phone: 'โทรศัพท์ (1–10 รูป)',
+        cycle: 'รถจักรยานยนต์ (1–10 รูป)',
+        motor: 'รถยนต์ (1–10 รูป)',
+        machine: 'เครื่องจักร (1–10 รูป)',
+        navPhone: 'โทร', navCycle: 'มอเตอร์ไซค์', navMotor: 'รถ', navMachine: 'เครื่อง', navProfile: 'โปรไฟล์',
+        freeBadge: 'ฟรี',
+        openForm: '+ แจ้งของหาย',
+        formTitle: 'แจ้งของหาย (ฟรี)',
+        listTitle: '📋 รายการของหาย',
+        pledge: 'ให้รางวัลเฉพาะเมื่อตรวจรับของจริงแล้วเท่านั้น (ห้ามโอนเงินล่วงหน้า)',
+        editBtn: 'แก้ไข', deleteBtn: 'ลบ', shareBtn: 'แชร์',
+        authTitle: '📱 เข้าสู่ระบบด้วยเบอร์โทร',
+        loginBtn: 'เข้าสู่ระบบ',
+        logoutBtn: 'ออกจากระบบ',
+        myPosts: '📌 โพสต์ของฉัน',
+        rulesHtml: '• โพสต์ฟรี<br/>• ให้รางวัลเมื่อเจ้าของตรวจรับของจริงแล้วเท่านั้น<br/>• ห้ามโอนเงินล่วงหน้าก่อนเห็นของ<br/>• ติดต่อผ่านโทรศัพท์หรือคอมเมนต์ได้โดยตรง'
+      },
+      ZH: {
+        sub: '全球免费失物招领与登记',
+        search: '搜索...（名称、IMEI、车牌）',
+        phone: '手机（1–10张）',
+        cycle: '摩托车（1–10张）',
+        motor: '车辆（1–10张）',
+        machine: '机械（1–10张）',
+        navPhone: '手机', navCycle: '摩托', navMotor: '车辆', navMachine: '机械', navProfile: '个人',
+        freeBadge: '免费',
+        openForm: '+ 发布失物信息',
+        formTitle: '发布失物信息（免费）',
+        listTitle: '📋 失物列表',
+        pledge: '仅在当面验明并收回实物后支付悬赏（切勿提前转账）。',
+        editBtn: '编辑', deleteBtn: '删除', shareBtn: '分享',
+        authTitle: '📱 手机号登录',
+        loginBtn: '登录',
+        logoutBtn: '退出',
+        myPosts: '📌 我的发布',
+        rulesHtml: '• 免费发布。<br/>• 仅在失主现场验明并收回实物后支付悬赏。<br/>• 未见实物前切勿提前转账。<br/>• 可通过电话或评论直接联系。'
+      },
+      HI: {
+        sub: 'वैश्विक निःशुल्क खोई वस्तु खोज व पंजीकरण',
+        search: 'खोजें... (नाम, IMEI, नंबर)',
+        phone: 'फ़ोन (1–10 फ़ोटो)',
+        cycle: 'बाइक (1–10 फ़ोटो)',
+        motor: 'वाहन (1–10 फ़ोटो)',
+        machine: 'मशीन (1–10 फ़ोटो)',
+        navPhone: 'फ़ोन', navCycle: 'बाइक', navMotor: 'वाहन', navMachine: 'मशीन', navProfile: 'प्रोफ़ाइल',
+        freeBadge: 'निःशुल्क',
+        openForm: '+ खोई वस्तु दर्ज करें',
+        formTitle: 'खोई वस्तु दर्ज करें (निःशुल्क)',
+        listTitle: '📋 खोई वस्तुओं की सूची',
+        pledge: 'इनाम केवल असली वस्तु देखकर और लेकर ही दें (अग्रिम भुगतान न करें)।',
+        editBtn: 'संपादित करें', deleteBtn: 'हटाएं', shareBtn: 'शेयर',
+        authTitle: '📱 फ़ोन नंबर से लॉगिन करें',
+        loginBtn: 'लॉगिन',
+        logoutBtn: 'लॉगआउट',
+        myPosts: '📌 मेरी पोस्ट',
+        rulesHtml: '• पोस्ट करना निःशुल्क है।<br/>• इनाम केवल वस्तु देखकर व लेकर ही दें।<br/>• बिना देखे अग्रिम पैसे न भेजें।<br/>• फ़ोन या कमेंट से सीधे संपर्क करें।'
+      },
+      MZ: {
+        sub: 'Thil bo zawngna leh dahna (A thlawn)',
+        search: 'Zawng rawh... (Hming, IMEI, Number)',
+        phone: 'Phone (1–10)',
+        cycle: 'Bike (1–10)',
+        motor: 'Motor (1–10)',
+        machine: 'Khawl (1–10)',
+        navPhone: 'Phone', navCycle: 'Bike', navMotor: 'Motor', navMachine: 'Khawl', navProfile: 'Profile',
+        freeBadge: 'A thlawn',
+        openForm: '+ Thil bo dah lut rawh',
+        formTitle: 'Thil bo dah lut rawh (A thlawn)',
+        listTitle: '📋 Thil bo te',
+        pledge: 'Lawmman chu thil tak tak enfiah leh lak hnuah chauh pek tur (pawisa thawn lawk lo tur).',
+        editBtn: 'Siam tha', deleteBtn: 'Nawh reh', shareBtn: 'Share',
+        authTitle: '📱 Phone number hmangin lut rawh',
+        loginBtn: 'Lut rawh',
+        logoutBtn: 'Chhuak rawh',
+        myPosts: '📌 Ka dah luh tawhte',
+        rulesHtml: '• A thlawn vek a ni.<br/>• Thil tak tak enfiah leh lak hnuah chauh lawmman pek tur.<br/>• En hmain pawisa thawn lawk lo tur.<br/>• Phone emaw comment hmangin biakpawh tur.'
+      },
+      KO: {
+        sub: '글로벌 무료 분실물 찾기 및 등록',
+        search: '검색... (이름, IMEI, 번호)',
+        phone: '휴대폰 (1–10장)',
+        cycle: '오토바이 (1–10장)',
+        motor: '차량 (1–10장)',
+        machine: '기계 (1–10장)',
+        navPhone: '폰', navCycle: '오토바이', navMotor: '차량', navMachine: '기계', navProfile: '프로필',
+        freeBadge: '무료',
+        openForm: '+ 분실물 등록',
+        formTitle: '분실물 등록 (무료)',
+        listTitle: '📋 분실물 목록',
+        pledge: '실물을 직접 확인하고 수령한 경우에만 사례금을 지급합니다(선입금 금지).',
+        editBtn: '수정', deleteBtn: '삭제', shareBtn: '공유',
+        authTitle: '📱 전화번호로 로그인',
+        loginBtn: '로그인',
+        logoutBtn: '로그아웃',
+        myPosts: '📌 내 게시물',
+        rulesHtml: '• 무료로 등록할 수 있습니다.<br/>• 실물을 직접 확인하고 받은 후에만 사례금을 지급하세요.<br/>• 확인 전 선입금을 피하세요.<br/>• 전화나 댓글로 직접 연락하세요.'
+      }
+    };
+
+    const SEED_POSTS = [
+      { id: 'P-1', category: 'phone', title: 'OPPO (RMX3830)', township: 'ကလေးမြို့နယ်', place: 'Tahan', owner: 'မောင်မြင့်', phone: '09944102884', meta: 'IMEI: 123456789012345', pledge: true, views: 0, photos: [], comments: [] },
+      { id: 'P-2', category: 'cycle', title: 'Kenbo 125', township: 'ကလေးမြို့နယ်', place: 'မြို့လယ်', owner: 'ကိုဇော်', phone: '09770000001', meta: 'License: MDY-1234', pledge: true, views: 0, photos: [], comments: [] },
+      { id: 'P-3', category: 'motor', title: 'မှန်လုံ (2010)', township: 'ကလေးမြို့နယ်', place: 'ဗိုလ်ချုပ်လမ်း', owner: 'ဦးထွန်း', phone: '09770000002', meta: 'Plate: 9A-4421', pledge: true, views: 0, photos: [], comments: [] },
+      { id: 'P-4', category: 'machine', title: 'မီးစက် (Generator)', township: 'ကလေးမြို့နယ်', place: 'တောင်ဖီလာ', owner: 'ကိုစိုး', phone: '09770000003', meta: 'Model: GX-3500', pledge: true, views: 0, photos: [], comments: [] }
+    ];
+
+    let currentTab = 'phone';
+    let currentLang = localStorage.getItem(STORAGE_KEYS.lang) || 'MM';
+    let draftPhotos = [];
+    let activePostId = null;
+
+    function getPosts() {
+      const raw = localStorage.getItem(STORAGE_KEYS.posts);
+      if (!raw) {
+        localStorage.setItem(STORAGE_KEYS.posts, JSON.stringify(SEED_POSTS));
+        return [...SEED_POSTS];
+      }
+      try { return JSON.parse(raw); } catch { return [...SEED_POSTS]; }
+    }
+
+    function savePosts(posts) {
+      localStorage.setItem(STORAGE_KEYS.posts, JSON.stringify(posts));
+    }
+
+    function normalizePhone(code, raw) {
+      let digits = (raw || '').replace(/\D/g, '');
+      if (code === '+95' && digits.startsWith('0')) digits = digits.slice(1);
+      return (code === '+' ? '+' : code) + digits;
+    }
+
+    function loginWithPhone() {
+      const code = document.getElementById('authCountryCode').value;
+      const raw = document.getElementById('authPhoneInput').value.trim();
+      if (raw.replace(/\D/g, '').length < 6) {
+        alert('မှန်ကန်သော ဖုန်းနံပါတ် ထည့်ပါ။');
+        return;
+      }
+      const fullPhone = normalizePhone(code, raw);
+      localStorage.setItem(STORAGE_KEYS.phone, fullPhone);
+      updateAccountBadge();
+      renderPhoneAuth();
+      if (activePostId) {
+        const post = getPosts().find(p => p.id === activePostId);
+        if (post) renderComments(post);
+      }
+      alert('အကောင့်ဝင်ပြီးပါပြီ: ' + fullPhone);
+    }
+
+    function logoutPhone() {
+      localStorage.removeItem(STORAGE_KEYS.phone);
+      updateAccountBadge();
+      renderPhoneAuth();
+      if (activePostId) {
+        const post = getPosts().find(p => p.id === activePostId);
+        if (post) renderComments(post);
+      }
+    }
+
+    function renderPhoneAuth() {
+      const saved = localStorage.getItem(STORAGE_KEYS.phone);
+      const outBox = document.getElementById('signedOutBox');
+      const inBox = document.getElementById('signedInBox');
+      const label = document.getElementById('activePhoneLabel');
+      if (saved) {
+        outBox.classList.add('hidden');
+        inBox.classList.remove('hidden');
+        label.textContent = saved;
+      } else {
+        inBox.classList.add('hidden');
+        outBox.classList.remove('hidden');
+      }
+    }
+
+    function updateAccountBadge() {
+      const saved = localStorage.getItem(STORAGE_KEYS.phone);
+      document.getElementById('headerAccountBadge').textContent = saved ? '📱 ' + saved : '📱 Login';
+    }
+
+    function applyI18n() {
+      const t = LANGS_7[currentLang] || LANGS_7.MM;
+      document.getElementById('subHeaderText').textContent = t.sub;
+      document.getElementById('searchInput').placeholder = t.search;
+      document.getElementById('freeBadgeText').textContent = t.freeBadge;
+      document.getElementById('openFormBtn').textContent = t.openForm;
+      document.getElementById('formTitleText').textContent = t.formTitle;
+      document.getElementById('listTitleText').textContent = t.listTitle;
+      document.getElementById('pledgeCheckboxText').textContent = t.pledge;
+      document.getElementById('editPledgeText').textContent = t.pledge;
+      document.getElementById('authTitleText').textContent = t.authTitle;
+      document.getElementById('loginBtnText').textContent = t.loginBtn;
+      document.getElementById('logoutBtnText').textContent = t.logoutBtn;
+      document.getElementById('myPostsTitleText').textContent = t.myPosts;
+      document.getElementById('rulesBodyText').innerHTML = t.rulesHtml;
+
+      const navMap = [
+        ['nav-phone', '📱', t.navPhone],
+        ['nav-cycle', '🏍️', t.navCycle],
+        ['nav-motor', '🚐', t.navMotor],
+        ['nav-machine', '⚙️', t.navMachine],
+        ['nav-profile', '👤', t.navProfile]
+      ];
+      navMap.forEach(([id, icon, text]) => {
+        const btn = document.getElementById(id);
+        if (btn) btn.innerHTML = `${icon}<span>${escapeHtml(text)}</span>`;
+      });
+
+      if (currentTab !== 'profile') {
+        document.getElementById('catTitle').textContent = t[currentTab] || t.phone;
+      }
+    }
+
+    function setLang(lang) {
+      currentLang = LANGS_7[lang] ? lang : 'MM';
+      localStorage.setItem(STORAGE_KEYS.lang, currentLang);
+      const sel = document.getElementById('settingsLangSelect');
+      if (sel) sel.value = currentLang;
+      applyI18n();
+      renderFeed();
+      if (activePostId) openDetail(activePostId, false);
+    }
+
+    function renderCategoryFields() {
+      const box = document.getElementById('catSpecificFields');
+      const configs = {
+        phone: ['Brand / Model', 'OPPO RMX3830', 'IMEI', '123456789012345', 'RAM / Color', '4GB / Blue'],
+        cycle: ['ဆိုင်ကယ်အမျိုးအစား', 'Kenbo 125', 'လိုင်စင်နံပါတ်', 'MDY-1234', 'အရောင် / Chassis', 'Black'],
+        motor: ['ယာဉ်အမျိုးအစား/မော်ဒယ်', 'မှန်လုံ 2010', 'ယာဉ်နံပါတ်', '9A-4421', 'အရောင် / မှတ်ချက်', 'White'],
+        machine: ['စက်အမျိုးအစား', 'မီးစက် / Generator', 'Serial / Model', 'GX-3500', 'အခြားအချက်အလက်', 'Red']
+      };
+      const [l1, p1, l2, p2, l3, p3] = configs[currentTab] || configs.phone;
+      box.innerHTML = `
+        <div class="grid-2">
+          <div><label>${l1}</label><input id="fTitle" type="text" placeholder="${p1}" /></div>
+          <div><label>${l2}</label><input id="fMeta1" type="text" placeholder="${p2}" /></div>
+        </div>
+        <label>${l3}</label><input id="fMeta2" type="text" placeholder="${p3}" />
+      `;
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById('nav-' + tab)?.classList.add('active');
+
+      document.getElementById('detailView').classList.add('hidden');
+      document.getElementById('editPostView').classList.add('hidden');
+      document.getElementById('postFormCard').classList.add('hidden');
+
+      if (tab === 'profile') {
+        document.getElementById('feedView').classList.add('hidden');
+        document.getElementById('profileView').classList.remove('hidden');
+        renderProfile();
+      } else {
+        document.getElementById('profileView').classList.add('hidden');
+        document.getElementById('feedView').classList.remove('hidden');
+        applyI18n();
+        renderCategoryFields();
+        renderFeed();
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function toggleForm() {
+      renderCategoryFields();
+      const savedPhone = localStorage.getItem(STORAGE_KEYS.phone);
+      const phoneInput = document.getElementById('fPhone');
+      if (phoneInput && savedPhone && !phoneInput.value) phoneInput.value = savedPhone;
+      document.getElementById('postFormCard').classList.toggle('hidden');
+    }
+
+    function handlePostPhotos(event) {
+      const files = Array.from(event.target.files || []).slice(0, 10);
+      draftPhotos = [];
+      const preview = document.getElementById('postPhotoPreview');
+      preview.innerHTML = '';
+
+      files.forEach(file => {
+        if (!file.type.startsWith('image/')) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          draftPhotos.push(reader.result);
+          const img = document.createElement('img');
+          img.src = reader.result;
+          preview.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function submitPost() {
+      const title = (document.getElementById('fTitle')?.value || '').trim();
+      if (!title) {
+        alert('ပစ္စည်းအမည်/မော်ဒယ် ထည့်ပါ။');
+        return;
+      }
+      const pledgeChecked = document.getElementById('rewardPledgeCheck').checked;
+      const posts = getPosts();
+      const newPost = {
+        id: 'P-' + Date.now(),
+        category: currentTab,
+        title,
+        township: document.getElementById('fTownship').value.trim() || '-',
+        place: document.getElementById('fPlace').value.trim() || '-',
+        owner: document.getElementById('fOwner').value.trim() || 'User',
+        phone: document.getElementById('fPhone').value.trim() || localStorage.getItem(STORAGE_KEYS.phone) || '-',
+        meta: `${document.getElementById('fMeta1')?.value || ''} ${document.getElementById('fMeta2')?.value || ''}`.trim(),
+        pledge: pledgeChecked,
+        views: 0,
+        photos: draftPhotos,
+        comments: []
+      };
+      posts.unshift(newPost);
+      savePosts(posts);
+
+      draftPhotos = [];
+      document.getElementById('postPhotoPreview').innerHTML = '';
+      document.getElementById('postPhotosInput').value = '';
+      document.getElementById('postFormCard').classList.add('hidden');
+
+      renderFeed();
+      alert('အခမဲ့ စာရင်းတင်ပြီးပါပြီ။');
+    }
+
+    function renderThumb(p) {
+      const icon = CAT_ICONS[p.category] || '📦';
+      if (p.photos && p.photos[0]) {
+        return `<img class="post-thumb" src="${escapeHtml(p.photos[0])}" alt="${escapeHtml(p.title)}" onerror="this.outerHTML='<div class=\\'post-thumb\\'>${icon}</div>'" />`;
+      }
+      return `<div class="post-thumb">${icon}</div>`;
+    }
+
+    function renderFeed() {
+      const t = LANGS_7[currentLang] || LANGS_7.MM;
+      const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      const all = getPosts().filter(p => p.category === currentTab);
+      const filtered = q
+        ? all.filter(p => [p.title, p.township, p.place, p.meta, p.owner, p.phone].join(' ').toLowerCase().includes(q))
+        : all;
+
+      document.getElementById('recentList').innerHTML = filtered.length
+        ? filtered.map(p => `
+            <div class="post-item" onclick="openDetail('${escapeHtml(p.id)}')">
+              ${renderThumb(p)}
+              <div>
+                <strong>${escapeHtml(p.title)}</strong>
+                <div class="muted">📍 ${escapeHtml(p.township)}, ${escapeHtml(p.place)}</div>
+                <div class="muted">📞 ${escapeHtml(p.phone)} · 👁️ ${Number(p.views || 0)}</div>
+                ${p.pledge ? `<div class="muted" style="color:#166534;margin-top:3px">✓ ${escapeHtml(t.pledge)}</div>` : ''}
+              </div>
+            </div>
+          `).join('')
+        : '<div class="muted">စာရင်း မရှိသေးပါ။</div>';
+    }
+
+    function togglePostMenu(postId, event) {
+      if (event) event.stopPropagation();
+      const menu = document.getElementById('postMenu-' + postId);
+      if (!menu) return;
+      document.querySelectorAll('.menu-dropdown').forEach(el => {
+        if (el !== menu) el.classList.add('hidden');
+      });
+      menu.classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', () => {
+      document.querySelectorAll('.menu-dropdown').forEach(el => el.classList.add('hidden'));
+    });
+
+    function openDetail(id, incrementView = true) {
+      const posts = getPosts();
+      const idx = posts.findIndex(p => p.id === id);
+      if (idx === -1) return;
+
+      if (incrementView) {
+        posts[idx].views = Number(posts[idx].views || 0) + 1;
+        savePosts(posts);
+      }
+
+      const post = posts[idx];
+      activePostId = id;
+      const t = LANGS_7[currentLang] || LANGS_7.MM;
+
+      currentTab = post.category || currentTab;
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById('nav-' + currentTab)?.classList.add('active');
+
+      document.getElementById('feedView').classList.add('hidden');
+      document.getElementById('profileView').classList.add('hidden');
+      document.getElementById('editPostView').classList.add('hidden');
+      document.getElementById('detailView').classList.remove('hidden');
+
+      const gallery = (post.photos || []).map(src => `<img src="${escapeHtml(src)}" alt="photo" />`).join('');
+      const menuHtml = !SEED_IDS.has(post.id)
+        ? `
+          <div class="menu-wrap" onclick="event.stopPropagation()">
+            <button class="menu-dots" onclick="togglePostMenu('${escapeHtml(post.id)}', event)" aria-label="More">⋮</button>
+            <div class="menu-dropdown hidden" id="postMenu-${escapeHtml(post.id)}">
+              <button onclick="openEditPost('${escapeHtml(post.id)}')">✏️ ${escapeHtml(t.editBtn)}</button>
+              <button class="danger" onclick="deletePost('${escapeHtml(post.id)}')">🗑️ ${escapeHtml(t.deleteBtn)}</button>
+            </div>
+          </div>
+        `
+        : '';
+
+      document.getElementById('detailContent').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+          <div>
+            <h3 style="margin:0 0 6px">${escapeHtml(post.title)}</h3>
+            <div class="muted">ID: ${escapeHtml(post.id)} · 👁️ ${Number(post.views || 0)} views · <span class="badge-free">${escapeHtml(t.freeBadge)}</span></div>
+          </div>
+          ${menuHtml}
+        </div>
+        <div class="detail-gallery" style="margin:10px 0">${gallery || `<div class="post-thumb">${CAT_ICONS[post.category] || '📦'}</div>`}</div>
+        <div>📍 ${escapeHtml(post.township)}, ${escapeHtml(post.place)}</div>
+        <div>👤 ${escapeHtml(post.owner)} | 📞 <a href="tel:${escapeHtml(post.phone)}">${escapeHtml(post.phone)}</a></div>
+        <div>ℹ️ ${escapeHtml(post.meta || '-')}</div>
+        ${post.pledge ? `<div class="pledge-box">✓ ${escapeHtml(t.pledge)}</div>` : ''}
+        <div style="margin-top:12px">
+          <button class="btn btn-outline" onclick="sharePost('${escapeHtml(post.id)}')">🔗 ${escapeHtml(t.shareBtn)}</button>
+        </div>
+      `;
+      renderComments(post);
+    }
+
+    async function sharePost(id) {
+      const post = getPosts().find(p => p.id === id);
+      if (!post) return;
+      const shareUrl = `${location.origin}${location.pathname}?post=${encodeURIComponent(id)}`;
+      const shareText = `${post.title} — ${post.township}, ${post.place} | 📞 ${post.phone}`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'SafeCheck Find', text: shareText, url: shareUrl });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(`${shareText}\n${shareUrl}`);
+        alert('Share link ကို Copy ကူးပြီးပါပြီ။');
+      } catch {
+        prompt('ဒီ Link ကို Copy ကူးပြီး Share ပါ:', shareUrl);
+      }
+    }
+
+    function renderComments(post) {
+      const t = LANGS_7[currentLang] || LANGS_7.MM;
+      const list = post.comments || [];
+      const activePhone = localStorage.getItem(STORAGE_KEYS.phone) || '';
+
+      document.getElementById('commentsList').innerHTML = list.length
+        ? list.map((c, idx) => {
+            const canEdit = Boolean(activePhone && c.authorPhone && activePhone === c.authorPhone);
+            const commentKey = c.id || String(idx);
+            return `
+              <div class="comment-card">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+                  <div style="flex:1">
+                    <div>${escapeHtml(c.text)}</div>
+                    ${c.photo ? `<img src="${escapeHtml(c.photo)}" alt="sighting photo" />` : ''}
+                    <div class="muted">${escapeHtml(c.time || '')}${c.editedAt ? ' · edited' : ''}</div>
+                  </div>
+                  ${canEdit ? `
+                    <div style="display:flex;gap:6px;flex-shrink:0">
+                      <button class="btn btn-outline btn-sm" onclick="editComment('${escapeHtml(post.id)}', '${escapeHtml(commentKey)}')">${escapeHtml(t.editBtn)}</button>
+                      <button class="btn btn-outline btn-sm" style="border-color:#dc2626;color:#dc2626" onclick="deleteComment('${escapeHtml(post.id)}', '${escapeHtml(commentKey)}')">${escapeHtml(t.deleteBtn)}</button>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')
+        : '<div class="muted">Comment မရှိသေးပါ။</div>';
+    }
+
+    function submitComment() {
+      const text = document.getElementById('commentText').value.trim();
+      const file = document.getElementById('commentPhotoInput').files?.[0];
+      if (!text && !file) {
+        alert('အကြောင်းအရာ သို့မဟုတ် ဓာတ်ပုံ ထည့်ပါ။');
+        return;
+      }
+
+      const saveWithPhoto = (photoData) => {
+        const posts = getPosts();
+        const idx = posts.findIndex(p => p.id === activePostId);
+        if (idx === -1) return;
+        const activePhone = localStorage.getItem(STORAGE_KEYS.phone) || '';
+        posts[idx].comments = posts[idx].comments || [];
+        posts[idx].comments.push({
+          id: 'C-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          text: text || '(ဓာတ်ပုံပို့ထားသည်)',
+          photo: photoData || '',
+          authorPhone: activePhone,
+          time: new Date().toLocaleString()
+        });
+        savePosts(posts);
+        document.getElementById('commentText').value = '';
+        document.getElementById('commentPhotoInput').value = '';
+        renderComments(posts[idx]);
+      };
+
+      if (file && file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = () => saveWithPhoto(reader.result);
+        reader.readAsDataURL(file);
+      } else {
+        saveWithPhoto('');
+      }
+    }
+
+    function editComment(postId, commentKey) {
+      const activePhone = localStorage.getItem(STORAGE_KEYS.phone) || '';
+      if (!activePhone) {
+        alert('Comment ပြန်ပြင်ရန် ဖုန်းနံပါတ်ဖြင့် အကောင့်ဝင်ထားပါ။');
+        return;
+      }
+      const posts = getPosts();
+      const pIdx = posts.findIndex(p => p.id === postId);
+      if (pIdx === -1) return;
+      const comments = posts[pIdx].comments || [];
+      const targetIdx = comments.findIndex((c, i) => (c.id || String(i)) === commentKey);
+      if (targetIdx === -1) return;
+      if (comments[targetIdx].authorPhone !== activePhone) {
+        alert('ကိုယ်တိုင်ရေးထားသော Comment ကိုသာ ပြန်ပြင်နိုင်ပါသည်။');
+        return;
+      }
+      const updated = prompt('Comment ပြန်ပြင်ရန်:', comments[targetIdx].text || '');
+      if (updated === null) return;
+      const cleanText = updated.trim();
+      if (!cleanText && !comments[targetIdx].photo) {
+        alert('Comment စာသား အလွတ်ထား၍ မရပါ။');
+        return;
+      }
+      comments[targetIdx].text = cleanText || '(ဓာတ်ပုံပို့ထားသည်)';
+      comments[targetIdx].editedAt = new Date().toLocaleString();
+      posts[pIdx].comments = comments;
+      savePosts(posts);
+      renderComments(posts[pIdx]);
+    }
+
+    function deleteComment(postId, commentKey) {
+      const activePhone = localStorage.getItem(STORAGE_KEYS.phone) || '';
+      if (!activePhone) {
+        alert('Comment ဖျက်ရန် ဖုန်းနံပါတ်ဖြင့် အကောင့်ဝင်ထားပါ။');
+        return;
+      }
+      if (!confirm('ဒီ Comment ကို ဖျက်မှာ သေချာပါသလား?')) return;
+
+      const posts = getPosts();
+      const pIdx = posts.findIndex(p => p.id === postId);
+      if (pIdx === -1) return;
+      const comments = posts[pIdx].comments || [];
+      const targetIdx = comments.findIndex((c, i) => (c.id || String(i)) === commentKey);
+      if (targetIdx === -1) return;
+      if (comments[targetIdx].authorPhone !== activePhone) {
+        alert('ကိုယ်တိုင်ရေးထားသော Comment ကိုသာ ဖျက်နိုင်ပါသည်။');
+        return;
+      }
+      comments.splice(targetIdx, 1);
+      posts[pIdx].comments = comments;
+      savePosts(posts);
+      renderComments(posts[pIdx]);
+    }
+
+    function deleteMyComments(postId) {
+      const activePhone = localStorage.getItem(STORAGE_KEYS.phone) || '';
+      if (!activePhone) {
+        alert('ဖုန်းနံပါတ်ဖြင့် အကောင့်ဝင်ထားပါ။');
+        return;
+      }
+      if (!confirm('ဒီ Post ထဲက ကိုယ်ရေးထားတဲ့ Comment အားလုံးကို ဖျက်မှာ သေချာပါသလား?')) return;
+
+      const posts = getPosts();
+      const idx = posts.findIndex(p => p.id === postId);
+      if (idx === -1) return;
+      posts[idx].comments = (posts[idx].comments || []).filter(c => c.authorPhone !== activePhone);
+      savePosts(posts);
+      renderComments(posts[idx]);
+    }
+
+    function openEditPost(id) {
+      if (SEED_IDS.has(id)) {
+        alert('နမူနာ (Seed) ပို့စ်ဖြစ်သောကြောင့် ပြင်၍မရပါ။');
+        return;
+      }
+      const post = getPosts().find(p => p.id === id);
+      if (!post) return;
+
+      document.getElementById('editPostId').value = post.id;
+      document.getElementById('editTitle').value = post.title || '';
+      document.getElementById('editTownship').value = post.township || '';
+      document.getElementById('editPlace').value = post.place || '';
+      document.getElementById('editOwner').value = post.owner || '';
+      document.getElementById('editPhone').value = post.phone || '';
+      document.getElementById('editMeta').value = post.meta || '';
+      document.getElementById('editPledgeCheck').checked = Boolean(post.pledge);
+
+      document.getElementById('feedView').classList.add('hidden');
+      document.getElementById('detailView').classList.add('hidden');
+      document.getElementById('profileView').classList.add('hidden');
+      document.getElementById('editPostView').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function saveEditedPost() {
+      const id = document.getElementById('editPostId').value;
+      const title = document.getElementById('editTitle').value.trim();
+      if (!title) {
+        alert('ပစ္စည်းအမည်/မော်ဒယ် ထည့်ပါ။');
+        return;
+      }
+
+      const posts = getPosts();
+      const idx = posts.findIndex(p => p.id === id);
+      if (idx === -1) return;
+
+      posts[idx].title = title;
+      posts[idx].township = document.getElementById('editTownship').value.trim() || '-';
+      posts[idx].place = document.getElementById('editPlace').value.trim() || '-';
+      posts[idx].owner = document.getElementById('editOwner').value.trim() || 'User';
+      posts[idx].phone = document.getElementById('editPhone').value.trim() || '-';
+      posts[idx].meta = document.getElementById('editMeta').value.trim();
+      posts[idx].pledge = document.getElementById('editPledgeCheck').checked;
+
+      savePosts(posts);
+      document.getElementById('editPostView').classList.add('hidden');
+
+      if (activePostId === id) {
+        openDetail(id, false);
+      } else {
+        switchTab('profile');
+      }
+      alert('ပြင်ဆင်သိမ်းဆည်းပြီးပါပြီ။');
+    }
+
+    function cancelEditPost() {
+      const id = document.getElementById('editPostId').value;
+      document.getElementById('editPostView').classList.add('hidden');
+      if (activePostId === id) {
+        document.getElementById('detailView').classList.remove('hidden');
+      } else {
+        document.getElementById('profileView').classList.remove('hidden');
+        renderProfile();
+      }
+    }
+
+    function deletePost(id) {
+      if (SEED_IDS.has(id)) {
+        alert('နမူနာ (Seed) ပို့စ်ဖြစ်သောကြောင့် ဖျက်၍မရပါ။');
+        return;
+      }
+      if (!confirm('ဒီပို့စ်နှင့် Comment များကို အပြီးဖျက်မှာ သေချာပါသလား?')) return;
+
+      const posts = getPosts();
+      const target = posts.find(p => p.id === id);
+      if (target) {
+        target.comments = [];
+        target.photos = [];
+      }
+
+      savePosts(posts.filter(p => p.id !== id));
+      if (activePostId === id) {
+        backToFeed();
+      }
+      renderProfile();
+      renderFeed();
+      alert('ပို့စ်နှင့် Comment များကို ဖျက်ပြီးပါပြီ။');
+    }
+
+    function backToFeed() {
+      activePostId = null;
+      document.getElementById('detailView').classList.add('hidden');
+      document.getElementById('feedView').classList.remove('hidden');
+      renderFeed();
+    }
+
+    function handleProfileAvatar(event) {
+      const file = event.target.files?.[0];
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        localStorage.setItem(STORAGE_KEYS.avatar, reader.result);
+        renderAvatar();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderAvatar() {
+      const wrap = document.getElementById('profileAvatarWrap');
+      const avatar = localStorage.getItem(STORAGE_KEYS.avatar);
+      const meta = JSON.parse(localStorage.getItem(STORAGE_KEYS.profile) || '{}');
+      const initial = (meta.name || 'U').trim().charAt(0).toUpperCase() || 'U';
+      if (avatar) {
+        wrap.innerHTML = `<img src="${escapeHtml(avatar)}" alt="Profile" onerror="this.parentElement.textContent='${escapeHtml(initial)}'" />`;
+      } else {
+        wrap.textContent = initial;
+      }
+    }
+
+    function saveProfileMeta() {
+      const meta = {
+        name: document.getElementById('profileNameInput').value.trim(),
+        notif: document.getElementById('notifToggle').checked
+      };
+      localStorage.setItem(STORAGE_KEYS.profile, JSON.stringify(meta));
+      renderAvatar();
+    }
+
+    function renderProfile() {
+      renderPhoneAuth();
+      const t = LANGS_7[currentLang] || LANGS_7.MM;
+      const meta = JSON.parse(localStorage.getItem(STORAGE_KEYS.profile) || '{}');
+      document.getElementById('profileNameInput').value = meta.name || '';
+      document.getElementById('notifToggle').checked = meta.notif !== false;
+      document.getElementById('settingsLangSelect').value = currentLang;
+      renderAvatar();
+
+      const posts = getPosts();
+      document.getElementById('myPostsList').innerHTML = posts.length
+        ? posts.map(p => `
+            <div class="comment-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <div onclick="openDetail('${escapeHtml(p.id)}')" style="cursor:pointer;flex:1">
+                <strong>${escapeHtml(p.title)}</strong> <span class="muted">(${escapeHtml(p.category)} · 👁️ ${Number(p.views || 0)})</span>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                ${!SEED_IDS.has(p.id) ? `
+                  <button class="btn btn-outline btn-sm" onclick="openEditPost('${escapeHtml(p.id)}')">${escapeHtml(t.editBtn)}</button>
+                  <button class="btn btn-outline btn-sm" style="border-color:#dc2626;color:#dc2626" onclick="deletePost('${escapeHtml(p.id)}')">${escapeHtml(t.deleteBtn)}</button>
+                ` : ''}
+              </div>
+            </div>
+          `).join('')
+        : '<div class="muted">ပို့စ် မရှိသေးပါ။</div>';
+    }
+
+    updateAccountBadge();
+    applyI18n();
+    document.getElementById('settingsLangSelect').value = currentLang;
+    renderCategoryFields();
+    renderFeed();
+
+    const sharedId = new URLSearchParams(location.search).get('post');
+    if (sharedId) {
+      openDetail(sharedId);
+    }
+  </script>
+</body>
+</html>
